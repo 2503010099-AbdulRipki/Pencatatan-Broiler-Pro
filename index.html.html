@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panen Broiler Pro</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- React & Babel CDN (agar langsung jalan di Chrome tanpa compile) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+  <!-- ===== TEMA ELEGAN ABU-ABU (hanya CSS) ===== -->
+  <style>
+    :root{--gelap:#2f3a47;--aksen:#475569;--abu:#f1f3f5;--garis:#e2e5e9;--redup:#6b7480}
+    body,body #root>div{font-family:'Inter',sans-serif;background:var(--abu)!important;color:var(--gelap)}
+
+    body header{background:#fff!important;color:var(--gelap);box-shadow:none;border-bottom:1px solid var(--garis)}
+    body header p{color:var(--redup)}
+    body header svg{width:2.5rem;height:2.5rem;padding:.5rem;border-radius:10px;background:var(--gelap);color:#fff}
+    body header h1{font-weight:700;letter-spacing:-.01em}
+    body header .rounded-full{background:var(--abu);color:var(--gelap);border:1px solid var(--garis)}
+
+    body main h2{letter-spacing:-.02em;color:var(--gelap)}
+    body main .bg-white.rounded-2xl{border:1px solid var(--garis);border-radius:14px;box-shadow:0 1px 3px #2f3a470d}
+    body main .rounded-xl{border-radius:10px}
+
+    /* Kartu kandang */
+    body main button.group>.absolute{display:none}
+    body main button.group:hover{border-color:var(--aksen);box-shadow:0 8px 24px #2f3a471a}
+
+    /* Semua warna diseragamkan */
+    body .bg-emerald-600,body .bg-emerald-700{background-color:var(--gelap)!important}
+    body .bg-emerald-600:hover{background-color:var(--aksen)!important}
+    body .bg-emerald-100,body .bg-emerald-50\/80,body .bg-emerald-50\/40,body .bg-amber-50{background-color:var(--abu)!important}
+    body .text-emerald-100,body .text-emerald-200{color:#d5dae1}
+    body .text-emerald-600,body .text-emerald-700,body .text-emerald-800,body .text-emerald-900,body .text-emerald-950,
+    body .text-amber-600,body .text-amber-700,body .text-amber-800,body .text-blue-600{color:var(--gelap)!important}
+    body .border-emerald-500,body .border-emerald-200,body .border-amber-200{border-color:var(--garis)!important}
+
+    /* Total timbangan */
+    body main .bg-slate-800{background:var(--gelap)!important;border-radius:14px;padding:1.25rem .75rem}
+    body main .bg-slate-800 .text-xl{display:block;color:#fff;font-variant-numeric:tabular-nums}
+    body main .bg-slate-800 .text-slate-400{color:#c3cad3}
+
+    body input:not(:disabled),body select{background:#fff;border-color:#cdd2d9}
+    body input:focus,body select:focus{outline:3px solid #cbd5e1;border-color:var(--aksen)!important;box-shadow:none}
+    body button:focus-visible{outline:3px solid #94a3b8;outline-offset:2px}
+
+    body thead,body thead tr{background:#f7f8f9!important}
+
+    body nav{border-top:1px solid var(--garis);box-shadow:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+    body nav button{border:0!important;border-radius:10px;padding:.55rem 0}
+    body nav button.text-emerald-700{background:var(--gelap);color:#fff!important}
+  </style>
+  <!-- ===== SENTUHAN GAYA iOS ===== -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Panen Broiler">
+  <style>
+    :root{--gelap:#27324a;--aksen:#4a5a80;--redup:#6e7687;--grad:linear-gradient(135deg,#27324a,#52648f)}
+    body,body #root>div{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+    body{background:linear-gradient(165deg,#f7f8fb,#e9ecf4 55%,#dfe3ee) fixed!important}
+    body #root>div{background:transparent!important}
+
+    /* Kaca buram khas iOS */
+    body header,body nav{background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+    body header svg{background:var(--grad);border-radius:12px}
+
+    /* Judul besar */
+    body main h2{font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-.025em}
+    body main .bg-white.rounded-2xl{border:1px solid #fff;border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 8px 28px #27324a14}
+    body main .rounded-xl{border-radius:14px}
+    body input,body select{border-radius:14px!important;font-size:16px}
+
+    /* Gradasi halus */
+    body .bg-emerald-600,body .bg-emerald-700,body main .bg-slate-800,body nav button.text-emerald-700{background:var(--grad)!important}
+    body main .bg-slate-800{border-radius:22px;box-shadow:0 12px 28px #27324a40}
+
+    /* Efek sentuh dan perpindahan halaman */
+    body button{transition:transform .15s,filter .15s}
+    body button:hover{filter:brightness(1.04)}
+    body button:active{transform:scale(.96)}
+    body main>div{animation:masuk .35s ease both}
+    @keyframes masuk{from{opacity:0;transform:translateY(10px)}}
+
+    /* Jendela konfirmasi dan edit muncul dari bawah */
+    body .fixed.inset-0{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+    body .fixed.inset-0>div{border-radius:28px;animation:naik .35s cubic-bezier(.2,.8,.2,1)}
+    @keyframes naik{from{opacity:0;transform:translateY(60px)}}
+    @media(max-width:640px){
+      body .fixed.inset-0{align-items:flex-end;padding:10px}
+      body .fixed.inset-0>div{max-width:100%}
+    }
+
+    /* Notifikasi berbentuk pil */
+    body .fixed.top-16{border-radius:999px;padding:.75rem 1.25rem;width:max-content;max-width:92vw;box-shadow:0 12px 30px #0000002e}
+
+    /* Menu bawah melayang */
+    body main{padding-bottom:7.5rem}
+    body nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:30rem;margin:auto;border:1px solid #fff;border-radius:28px;padding:6px;box-shadow:0 10px 30px #27324a26}
+    body nav button{border-radius:22px}
+
+    @media(prefers-reduced-motion:reduce){body *{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Komponen Ikon SVG Sederhana (Pengganti lucide-react agar tidak error di browser)
+    const Icon = ({ path, className = "h-5 w-5" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        {path}
+      </svg>
+    );
+
+    const Icons = {
+      Truck: (p) => <Icon {...p} path={<><rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></>} />,
+      Scale: (p) => <Icon {...p} path={<><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></>} />,
+      History: (p) => <Icon {...p} path={<><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></>} />,
+      FileText: (p) => <Icon {...p} path={<><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><line x1="10" y1="9" x2="8" y2="9" /></>} />,
+      Plus: (p) => <Icon {...p} path={<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>} />,
+      Trash2: (p) => <Icon {...p} path={<><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></>} />,
+      Edit: (p) => <Icon {...p} path={<><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></>} />,
+      Save: (p) => <Icon {...p} path={<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></>} />,
+      X: (p) => <Icon {...p} path={<><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>} />,
+      Search: (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>} />,
+      CheckCircle: (p) => <Icon {...p} path={<><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>} />,
+      Home: (p) => <Icon {...p} path={<><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></>} />,
+      Calendar: (p) => <Icon {...p} path={<><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>} />,
+      User: (p) => <Icon {...p} path={<><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>} />,
+      Hash: (p) => <Icon {...p} path={<><line x1="4" y1="9" x2="20" y2="9" /><line x1="4" y1="15" x2="20" y2="15" /><line x1="10" y1="3" x2="8" y2="21" /><line x1="16" y1="3" x2="14" y2="21" /></>} />,
+      ArrowLeft: (p) => <Icon {...p} path={<><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></>} />,
+      ChevronRight: (p) => <Icon {...p} path={<><polyline points="9 18 15 12 9 6" /></>} />,
+      Filter: (p) => <Icon {...p} path={<><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></>} />,
+      AlertTriangle: (p) => <Icon {...p} path={<><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></>} />,
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('select-kandang');
+      const [selectedKandang, setSelectedKandang] = useState(null);
+
+      const [shifts, setShifts] = useState(() => {
+        try {
+          const saved = localStorage.getItem('panen_broiler_shifts');
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+
+      const [currentShift, setCurrentShift] = useState({
+        id: null,
+        kandang: '',
+        supir: '',
+        plat: '',
+        tanggal: '',
+        tanggalISO: '',
+        waktu: '',
+        timbanganList: []
+      });
+
+      const [editItemModal, setEditItemModal] = useState(null);
+      const [toastMsg, setToastMsg] = useState(null);
+      const [confirmDeleteShiftId, setConfirmDeleteShiftId] = useState(null);
+
+      const [searchQuery, setSearchQuery] = useState('');
+      const [filterKandang, setFilterKandang] = useState('Semua');
+      const [filterTanggal, setFilterTanggal] = useState('');
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('panen_broiler_shifts', JSON.stringify(shifts));
+        } catch (err) {
+          console.error('Gagal menyimpan ke LocalStorage:', err);
+        }
+      }, [shifts]);
+
+      const [inputKg, setInputKg] = useState('');
+      const [inputEkor, setInputEkor] = useState(24);
+      const kgInputRef = useRef(null);
+
+      const showToast = (text, type = 'success') => {
+        setToastMsg({ text, type });
+        setTimeout(() => setToastMsg(null), 3000);
+      };
+
+      const getFormattedDateTime = () => {
+        const now = new Date();
+        const hariArr = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const bulanArr = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const hari = hariArr[now.getDay()];
+        const tgl = now.getDate();
+        const bulan = bulanArr[now.getMonth()];
+        const tahun = now.getFullYear();
+        const jam = String(now.getHours()).padStart(2, '0');
+        const menit = String(now.getMinutes()).padStart(2, '0');
+        return {
+          tanggalFull: `${hari}, ${tgl} ${bulan} ${tahun}`,
+          tanggalISO: now.toISOString().split('T')[0],
+          waktu: `${jam}:${menit}`
+        };
+      };
+
+      const handleSelectKandang = (kandangName) => {
+        setSelectedKandang(kandangName);
+        setActiveTab('input-shift');
+      };
+
+      const handleStartShift = (e) => {
+        e.preventDefault();
+        if (!currentShift.supir.trim() || !currentShift.plat.trim()) {
+          showToast('Mohon isi nama supir/pembeli dan nomor plat mobil.', 'error');
+          return;
+        }
+        const dt = getFormattedDateTime();
+        setCurrentShift({
+          ...currentShift,
+          id: Date.now().toString(),
+          kandang: selectedKandang,
+          tanggal: dt.tanggalFull,
+          tanggalISO: dt.tanggalISO,
+          waktu: dt.waktu,
+          timbanganList: []
+        });
+        setActiveTab('timbang');
+        setTimeout(() => kgInputRef.current?.focus(), 100);
+      };
+
+      const handleAddTimbangan = (e) => {
+        e.preventDefault();
+        const kgVal = parseFloat(inputKg);
+        const ekorVal = parseInt(inputEkor, 10);
+        if (!kgVal || kgVal <= 0 || !ekorVal || ekorVal <= 0) {
+          showToast('Masukkan berat (KG) dan ekor yang valid.', 'error');
+          return;
+        }
+        const newTimbangan = {
+          id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+          kg: kgVal,
+          ekor: ekorVal
+        };
+        setCurrentShift(prev => ({
+          ...prev,
+          timbanganList: [...prev.timbanganList, newTimbangan]
+        }));
+        setInputKg('');
+        setInputEkor(24);
+        kgInputRef.current?.focus();
+      };
+
+      const handleDeleteTimbanganActive = (index) => {
+        setCurrentShift(prev => ({
+          ...prev,
+          timbanganList: prev.timbanganList.filter((_, i) => i !== index)
+        }));
+      };
+
+      const handleSaveShiftComplete = () => {
+        if (currentShift.timbanganList.length === 0) {
+          showToast('Belum ada data timbangan yang dimasukkan.', 'error');
+          return;
+        }
+        setShifts(prev => [currentShift, ...prev]);
+        setCurrentShift({
+          id: null,
+          kandang: '',
+          supir: '',
+          plat: '',
+          tanggal: '',
+          tanggalISO: '',
+          waktu: '',
+          timbanganList: []
+        });
+        showToast('Data shift/mobil berhasil disimpan!', 'success');
+        setActiveTab('riwayat');
+      };
+
+      const calculateTotals = (timbanganList = []) => {
+        const totalKg = timbanganList.reduce((acc, curr) => acc + (curr.kg || 0), 0);
+        const totalEkor = timbanganList.reduce((acc, curr) => acc + (curr.ekor || 0), 0);
+        const avgPerEkor = totalEkor > 0 ? (totalKg / totalEkor).toFixed(2) : '0.00';
+        return { totalKg: totalKg.toFixed(2), totalEkor, avgPerEkor };
+      };
+
+      const handleConfirmDeleteShift = () => {
+        if (confirmDeleteShiftId) {
+          setShifts(prev => prev.filter(s => s.id !== confirmDeleteShiftId));
+          setConfirmDeleteShiftId(null);
+          showToast('Catatan shift berhasil dihapus.', 'success');
+        }
+      };
+
+      const handleOpenEditItem = (shiftId, itemIndex, item) => {
+        setEditItemModal({ shiftId, itemIndex, kg: item.kg, ekor: item.ekor });
+      };
+
+      const handleSaveEditItem = () => {
+        if (!editItemModal) return;
+        const { shiftId, itemIndex, kg, ekor } = editItemModal;
+        const parsedKg = parseFloat(kg);
+        const parsedEkor = parseInt(ekor, 10);
+        if (!parsedKg || parsedKg <= 0 || !parsedEkor || parsedEkor <= 0) {
+          showToast('Nilai KG dan ekor harus lebih dari 0.', 'error');
+          return;
+        }
+        setShifts(prev => prev.map(shift => {
+          if (shift.id === shiftId) {
+            const updatedList = [...shift.timbanganList];
+            updatedList[itemIndex] = { ...updatedList[itemIndex], kg: parsedKg, ekor: parsedEkor };
+            return { ...shift, timbanganList: updatedList };
+          }
+          return shift;
+        }));
+        setEditItemModal(null);
+        showToast('Data timbangan berhasil diperbarui.', 'success');
+      };
+
+      const filteredShifts = shifts.filter(s => {
+        const matchKandang = filterKandang === 'Semua' || s.kandang === filterKandang;
+        const matchTanggal = !filterTanggal || s.tanggalISO === filterTanggal;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q || s.supir.toLowerCase().includes(q) || s.plat.toLowerCase().includes(q) || s.kandang.toLowerCase().includes(q);
+        return matchKandang && matchTanggal && matchSearch;
+      });
+
+      const getKandangSummary = (kandangName) => {
+        const kandangShifts = shifts.filter(s => s.kandang === kandangName);
+        let totalKg = 0;
+        let totalEkor = 0;
+        let totalMobil = kandangShifts.length;
+        let totalTimbangan = 0;
+        kandangShifts.forEach(s => {
+          s.timbanganList.forEach(t => {
+            totalKg += t.kg || 0;
+            totalEkor += t.ekor || 0;
+            totalTimbangan++;
+          });
+        });
+        const avgPerEkor = totalEkor > 0 ? (totalKg / totalEkor).toFixed(2) : '0.00';
+        return { totalKg: totalKg.toFixed(2), totalEkor, avgPerEkor, totalMobil, totalTimbangan };
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col">
+          {/* NOTIFIKASI TOAST */}
+          {toastMsg && (
+            <div className={`fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold text-white flex items-center space-x-2 transition-all ${toastMsg.type === 'error' ? 'bg-red-600' : 'bg-emerald-700'}`}>
+              {toastMsg.type === 'error' ? <Icons.AlertTriangle className="h-4 w-4 shrink-0" /> : <Icons.CheckCircle className="h-4 w-4 shrink-0" />}
+              <span>{toastMsg.text}</span>
+            </div>
+          )}
+
+          {/* HEADER UTAMA */}
+          <header className="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
+            <div className="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <Icons.Scale className="h-7 w-7 text-emerald-200" />
+                <div>
+                  <h1 className="font-bold text-lg leading-tight">Panen Broiler Pro</h1>
+                  <p className="text-xs text-emerald-200">Pencatatan & Rekap Timbangan Digital</p>
+                </div>
+              </div>
+              {selectedKandang && (
+                <div className="bg-emerald-800/80 px-3 py-1 rounded-full text-xs font-semibold border border-emerald-500/30 flex items-center space-x-1">
+                  <span>{selectedKandang}</span>
+                </div>
+              )}
+            </div>
+          </header>
+
+          {/* CONTENT AREA */}
+          <main className="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-4 pb-24">
+            {/* TAB 1: PILIH KANDANG */}
+            {activeTab === 'select-kandang' && (
+              <div className="space-y-6 py-4">
+                <div className="text-center space-y-2">
+                  <h2 className="text-xl font-bold text-slate-800">Pilih Kandang Panen</h2>
+                  <p className="text-sm text-slate-500">Pilih lokasi kandang sebelum memulai penimbangan agar data tersimpan terpisah.</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {['Kandang 1', 'Kandang 2'].map((kandang) => {
+                    const summary = getKandangSummary(kandang);
+                    return (
+                      <button key={kandang} onClick={() => handleSelectKandang(kandang)} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-500 hover:shadow-md transition text-left flex flex-col justify-between group relative overflow-hidden active:scale-95">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-full -mr-8 -mt-8 transition group-hover:scale-110" />
+                        <div>
+                          <div className="flex justify-between items-center mb-4">
+                            <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">{kandang}</span>
+                            <Icons.ChevronRight className="h-5 w-5 text-slate-400 group-hover:text-emerald-600 transition" />
+                          </div>
+                          <h3 className="text-2xl font-bold text-slate-800 mb-1">{kandang}</h3>
+                          <p className="text-xs text-slate-500 mb-4">Pencatatan khusus untuk area {kandang}</p>
+                        </div>
+                        <div className="border-t border-slate-100 pt-3 mt-2 grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2">
+                          <div><div className="text-xs text-slate-400">Total KG</div><div className="font-bold text-slate-700 text-sm">{summary.totalKg}</div></div>
+                          <div><div className="text-xs text-slate-400">Total Ekor</div><div className="font-bold text-slate-700 text-sm">{summary.totalEkor}</div></div>
+                          <div><div className="text-xs text-slate-400">Rata-rata</div><div className="font-bold text-emerald-600 text-sm">{summary.avgPerEkor} kg</div></div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mt-6">
+                  <h3 className="font-bold text-slate-800 text-base mb-3 flex items-center">
+                    <Icons.FileText className="h-5 w-5 text-emerald-600 mr-2" />
+                    Ringkasan Keseluruhan Panen
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-xs text-slate-500 block mb-1">Total Shift / Mobil</span>
+                      <span className="text-lg font-bold text-slate-800">{shifts.length}</span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-xs text-slate-500 block mb-1">Total Berat Panen</span>
+                      <span className="text-lg font-bold text-emerald-700">{shifts.reduce((sum, s) => sum + parseFloat(calculateTotals(s.timbanganList).totalKg), 0).toFixed(2)} KG</span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-xs text-slate-500 block mb-1">Total Ayam Panen</span>
+                      <span className="text-lg font-bold text-slate-800">{shifts.reduce((sum, s) => sum + calculateTotals(s.timbanganList).totalEkor, 0)} Ekor</span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-xs text-slate-500 block mb-1">Rata-Rata Umum</span>
+                      <span className="text-lg font-bold text-blue-600">
+                        {(() => {
+                          const totalKg = shifts.reduce((sum, s) => sum + parseFloat(calculateTotals(s.timbanganList).totalKg), 0);
+                          const totalEkor = shifts.reduce((sum, s) => sum + calculateTotals(s.timbanganList).totalEkor, 0);
+                          return totalEkor > 0 ? (totalKg / totalEkor).toFixed(2) : '0.00';
+                        })()} KG
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: INPUT HEADER MOBIL / SHIFT */}
+            {activeTab === 'input-shift' && (
+              <div className="max-w-md mx-auto py-2">
+                <button onClick={() => setActiveTab('select-kandang')} className="flex items-center text-slate-600 hover:text-slate-800 mb-4 text-sm font-medium">
+                  <Icons.ArrowLeft className="h-4 w-4 mr-1" /> Ganti Kandang ({selectedKandang})
+                </button>
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-emerald-600 p-4 text-white">
+                    <h2 className="font-bold text-lg flex items-center">
+                      <Icons.Truck className="h-5 w-5 mr-2" /> Data Pengangkutan Mobil / Shift
+                    </h2>
+                    <p className="text-xs text-emerald-100 mt-1">Masukkan identitas supir & mobil pengangkut ({selectedKandang})</p>
+                  </div>
+                  <form onSubmit={handleStartShift} className="p-5 space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Lokasi Kandang</label>
+                      <input type="text" disabled value={selectedKandang || ''} className="w-full bg-slate-100 border border-slate-300 rounded-xl p-3 text-slate-700 font-semibold cursor-not-allowed" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Supir / Pembeli <span className="text-red-500">*</span></label>
+                      <div className="relative">
+                        <Icons.User className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
+                        <input type="text" placeholder="Contoh: Pak Supri / PT. Chicken" required value={currentShift.supir} onChange={(e) => setCurrentShift({ ...currentShift, supir: e.target.value })} className="w-full pl-10 pr-3 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800 font-medium" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Nomor Plat Mobil <span className="text-red-500">*</span></label>
+                      <div className="relative">
+                        <Icons.Hash className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
+                        <input type="text" placeholder="Contoh: D 8472 AB" required value={currentShift.plat} onChange={(e) => setCurrentShift({ ...currentShift, plat: e.target.value.toUpperCase() })} className="w-full pl-10 pr-3 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800 font-medium tracking-wide uppercase" />
+                      </div>
+                    </div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-start space-x-2">
+                      <Icons.Calendar className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <span className="font-bold">Waktu Penginputan:</span>
+                        <div>{getFormattedDateTime().tanggalFull} ({getFormattedDateTime().waktu} WIB)</div>
+                      </div>
+                    </div>
+                    <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center space-x-2 active:scale-95 text-base">
+                      <span>Mulai Penimbangan</span>
+                      <Icons.ChevronRight className="h-5 w-5" />
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: PROSES PENIMBANGAN */}
+            {activeTab === 'timbang' && (
+              <div className="space-y-4">
+                <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-2">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-3 bg-emerald-100 text-emerald-800 rounded-xl font-bold">
+                      <Icons.Truck className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-center space-x-2">
+                        <span className="font-bold text-slate-800 text-lg">{currentShift.supir}</span>
+                        <span className="bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-mono text-xs font-bold">{currentShift.plat}</span>
+                      </div>
+                      <div className="text-xs text-slate-500">{currentShift.kandang} • {currentShift.tanggal} ({currentShift.waktu})</div>
+                    </div>
+                  </div>
+                  <button onClick={handleSaveShiftComplete} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow flex items-center space-x-1 active:scale-95">
+                    <Icons.CheckCircle className="h-4 w-4" />
+                    <span>Selesai & Simpan Shift</span>
+                  </button>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl shadow-sm border-2 border-emerald-500">
+                  <h3 className="font-bold text-slate-800 mb-2 text-sm flex items-center">
+                    <Icons.Plus className="h-4 w-4 text-emerald-600 mr-1" /> Input Hasil Penimbangan
+                  </h3>
+                  <form onSubmit={handleAddTimbangan} className="grid grid-cols-12 gap-3 items-end">
+                    <div className="col-span-6 sm:col-span-5">
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Berat (KG) <span className="text-red-500">*</span></label>
+                      <input ref={kgInputRef} type="number" step="0.1" placeholder="Contoh: 48.5" required value={inputKg} onChange={(e) => setInputKg(e.target.value)} className="w-full text-lg font-bold p-3 border-2 border-slate-300 rounded-xl focus:border-emerald-500 focus:outline-none text-slate-900 bg-amber-50/50" />
+                    </div>
+                    <div className="col-span-6 sm:col-span-4">
+                      <label className="block text-xs font-bold text-slate-600 mb-1">Jumlah Ekor <span className="text-slate-400 font-normal">(Default 24)</span></label>
+                      <input type="number" required value={inputEkor} onChange={(e) => setInputEkor(e.target.value)} className="w-full text-lg font-bold p-3 border-2 border-slate-300 rounded-xl focus:border-emerald-500 focus:outline-none text-slate-900" />
+                    </div>
+                    <div className="col-span-12 sm:col-span-3">
+                      <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3.5 rounded-xl shadow transition active:scale-95 flex items-center justify-center space-x-1">
+                        <Icons.Plus className="h-5 w-5" />
+                        <span>Tambah</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                {(() => {
+                  const totals = calculateTotals(currentShift.timbanganList);
+                  return (
+                    <div className="bg-slate-800 text-white p-4 rounded-2xl shadow-md grid grid-cols-3 gap-2 text-center">
+                      <div><span className="text-xs text-slate-400 block uppercase font-bold">Total Berat</span><span className="text-xl sm:text-2xl font-extrabold text-emerald-400">{totals.totalKg} <span className="text-xs font-normal">KG</span></span></div>
+                      <div><span className="text-xs text-slate-400 block uppercase font-bold">Total Ekor</span><span className="text-xl sm:text-2xl font-extrabold text-white">{totals.totalEkor} <span className="text-xs font-normal">ekor</span></span></div>
+                      <div><span className="text-xs text-slate-400 block uppercase font-bold">Rata-Rata</span><span className="text-xl sm:text-2xl font-extrabold text-amber-300">{totals.avgPerEkor} <span className="text-xs font-normal">KG/ekor</span></span></div>
+                    </div>
+                  );
+                })()}
+
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="p-4 border-b border-slate-100 flex justify-between items-center">
+                    <h3 className="font-bold text-slate-800 text-sm">Daftar Timbangan ({currentShift.timbanganList.length} Penimbangan)</h3>
+                    <span className="text-xs text-slate-500">Subtotal otomatis tiap 10 timbangan</span>
+                  </div>
+                  {currentShift.timbanganList.length === 0 ? (
+                    <div className="text-center py-10 text-slate-400">
+                      <Icons.Scale className="h-10 w-10 mx-auto mb-2 opacity-40" />
+                      <p className="text-sm">Belum ada data timbangan. Masukkan KG di atas.</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm border-collapse">
+                        <thead>
+                          <tr className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                            <th className="p-3 text-center w-12">No</th>
+                            <th className="p-3">Berat (KG)</th>
+                            <th className="p-3">Jumlah Ekor</th>
+                            <th className="p-3">Rata-rata/Ekor</th>
+                            <th className="p-3 text-center w-16">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {currentShift.timbanganList.map((item, index) => {
+                            const groupIndex = Math.floor(index / 10);
+                            const groupItems = currentShift.timbanganList.slice(groupIndex * 10, (groupIndex + 1) * 10);
+                            const subtotalKg = groupItems.reduce((acc, curr) => acc + curr.kg, 0).toFixed(2);
+                            const subtotalEkor = groupItems.reduce((acc, curr) => acc + curr.ekor, 0);
+                            return (
+                              <React.Fragment key={item.id || index}>
+                                <tr className="hover:bg-slate-50 transition">
+                                  <td className="p-3 text-center font-bold text-slate-400">{index + 1}</td>
+                                  <td className="p-3 font-extrabold text-slate-800 text-base">{item.kg.toFixed(2)} KG</td>
+                                  <td className="p-3 font-semibold text-slate-700">{item.ekor} ekor</td>
+                                  <td className="p-3 text-slate-500 font-mono text-xs">{(item.kg / item.ekor).toFixed(2)} KG</td>
+                                  <td className="p-3 text-center">
+                                    <button onClick={() => handleDeleteTimbanganActive(index)} className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition">
+                                      <Icons.Trash2 className="h-4 w-4" />
+                                    </button>
+                                  </td>
+                                </tr>
+                                {(index + 1) % 10 === 0 && (
+                                  <tr className="bg-emerald-50/80 font-bold text-emerald-900 border-y-2 border-emerald-200">
+                                    <td colSpan={2} className="p-3 text-xs uppercase tracking-wider">Subtotal Kelompok {groupIndex + 1} (Timbangan {groupIndex * 10 + 1} - {index + 1}):</td>
+                                    <td className="p-3 text-emerald-950 font-extrabold">{subtotalKg} KG</td>
+                                    <td className="p-3 text-emerald-950 font-extrabold">{subtotalEkor} ekor</td>
+                                    <td className="p-3"></td>
+                                  </tr>
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: RIWAYAT PANEN */}
+            {activeTab === 'riwayat' && (
+              <div className="space-y-4 py-2">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-800">Riwayat Catatan Panen</h2>
+                  <p className="text-xs text-slate-500">Semua riwayat shift/mobil pengangkutan yang telah disimpan</p>
+                </div>
+                <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="relative">
+                    <Icons.Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <input type="text" placeholder="Cari supir, plat, kandang..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                  <div className="flex items-center space-x-1">
+                    <Icons.Filter className="h-4 w-4 text-slate-400 ml-1" />
+                    <select value={filterKandang} onChange={(e) => setFilterKandang(e.target.value)} className="w-full p-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="Semua">Semua Kandang</option>
+                      <option value="Kandang 1">Kandang 1</option>
+                      <option value="Kandang 2">Kandang 2</option>
+                    </select>
+                  </div>
+                  <div>
+                    <input type="date" value={filterTanggal} onChange={(e) => setFilterTanggal(e.target.value)} className="w-full p-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                </div>
+                {filteredShifts.length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-400">
+                    <Icons.History className="h-12 w-12 mx-auto mb-2 opacity-30" />
+                    <p className="text-sm font-medium">Tidak ada data riwayat yang ditemukan.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredShifts.map((shift) => {
+                      const totals = calculateTotals(shift.timbanganList);
+                      return (
+                        <div key={shift.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                          <div className="p-4 bg-slate-50 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                            <div className="flex items-center space-x-3">
+                              <span className="bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">{shift.kandang}</span>
+                              <div>
+                                <h3 className="font-bold text-slate-800 text-base flex items-center space-x-2">
+                                  <span>{shift.supir}</span>
+                                  <span className="bg-slate-200 text-slate-700 font-mono text-xs px-2 py-0.5 rounded">{shift.plat}</span>
+                                </h3>
+                                <p className="text-xs text-slate-400">{shift.tanggal} pukul {shift.waktu}</p>
+                              </div>
+                            </div>
+                            <button onClick={() => setConfirmDeleteShiftId(shift.id)} className="text-slate-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition">
+                              <Icons.Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                          <div className="p-4 grid grid-cols-3 gap-2 bg-emerald-50/40 text-center border-b border-slate-100">
+                            <div><span className="text-xs text-slate-500 block">Total KG</span><span className="font-extrabold text-emerald-800 text-base">{totals.totalKg} KG</span></div>
+                            <div><span className="text-xs text-slate-500 block">Total Ekor</span><span className="font-extrabold text-slate-800 text-base">{totals.totalEkor} ekor</span></div>
+                            <div><span className="text-xs text-slate-500 block">Rata-Rata</span><span className="font-extrabold text-amber-700 text-base">{totals.avgPerEkor} KG</span></div>
+                          </div>
+                          <div className="p-4">
+                            <h4 className="text-xs font-bold text-slate-500 uppercase mb-2">Rincian Penimbangan ({shift.timbanganList.length} kali)</h4>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                              {shift.timbanganList.map((item, idx) => (
+                                <div key={item.id || idx} onClick={() => handleOpenEditItem(shift.id, idx, item)} className="bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs flex justify-between items-center cursor-pointer hover:bg-amber-50 hover:border-amber-300 transition">
+                                  <div>
+                                    <span className="font-bold text-slate-400 mr-1">#{idx + 1}</span>
+                                    <span className="font-bold text-slate-800">{item.kg} kg</span>
+                                    <span className="text-slate-500 text-[10px] block">{item.ekor} ekor</span>
+                                  </div>
+                                  <Icons.Edit className="h-3 w-3 text-slate-400" />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 5: LAPORAN REKAP KANDANG */}
+            {activeTab === 'laporan' && (
+              <div className="space-y-4 py-2">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-800">Laporan Hasil Panen</h2>
+                  <p className="text-xs text-slate-500">Rekapitulasi akhir per kandang dan filter tanggal</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {['Kandang 1', 'Kandang 2'].map(kandang => {
+                    const summary = getKandangSummary(kandang);
+                    return (
+                      <div key={kandang} className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <div className="flex justify-between items-center mb-3">
+                          <span className="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs">{kandang}</span>
+                          <span className="text-xs text-slate-400">{summary.totalMobil} Pengangkutan</span>
+                        </div>
+                        <div className="space-y-3">
+                          <div>
+                            <span className="text-xs text-slate-500 block">Total Berat Panen</span>
+                            <span className="text-2xl font-black text-emerald-700">{summary.totalKg} <span className="text-sm font-normal">KG</span></span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl">
+                            <div><span className="text-xs text-slate-400 block">Total Ekor</span><span className="font-bold text-slate-800 text-sm">{summary.totalEkor} ekor</span></div>
+                            <div><span className="text-xs text-slate-400 block">Rata-Rata Berat</span><span className="font-bold text-amber-600 text-sm">{summary.avgPerEkor} KG/ekor</span></div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="p-4 border-b border-slate-100"><h3 className="font-bold text-slate-800 text-sm">Laporan Lengkap Seluruh Shift</h3></div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                        <tr>
+                          <th className="p-3">Tanggal / Jam</th>
+                          <th className="p-3">Kandang</th>
+                          <th className="p-3">Supir / Plat</th>
+                          <th className="p-3 text-right">Total KG</th>
+                          <th className="p-3 text-right">Total Ekor</th>
+                          <th className="p-3 text-right">Rata-Rata</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {filteredShifts.map((shift) => {
+                          const totals = calculateTotals(shift.timbanganList);
+                          return (
+                            <tr key={shift.id} className="hover:bg-slate-50">
+                              <td className="p-3 text-slate-600 font-medium">{shift.tanggalISO} ({shift.waktu})</td>
+                              <td className="p-3"><span className="font-semibold text-slate-700">{shift.kandang}</span></td>
+                              <td className="p-3"><span className="font-bold text-slate-800">{shift.supir}</span><span className="text-slate-400 block font-mono text-[10px]">{shift.plat}</span></td>
+                              <td className="p-3 text-right font-bold text-emerald-700">{totals.totalKg} KG</td>
+                              <td className="p-3 text-right font-bold text-slate-800">{totals.totalEkor}</td>
+                              <td className="p-3 text-right font-bold text-amber-600">{totals.avgPerEkor} KG</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* MODAL KONFIRMASI HAPUS SHIFT */}
+          {confirmDeleteShiftId && (
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-xl text-center">
+                <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                  <Icons.Trash2 className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800 text-sm">Hapus Catatan Shift?</h3>
+                  <p className="text-xs text-slate-500 mt-1">Data shift dan seluruh timbangannya akan dihapus permanen.</p>
+                </div>
+                <div className="flex space-x-2">
+                  <button onClick={() => setConfirmDeleteShiftId(null)} className="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Batal</button>
+                  <button onClick={handleConfirmDeleteShift} className="w-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs">Ya, Hapus</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL EDIT ITEM TIMBANGAN */}
+          {editItemModal && (
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                  <h3 className="font-bold text-slate-800 text-sm">Edit Data Timbangan #{editItemModal.itemIndex + 1}</h3>
+                  <button onClick={() => setEditItemModal(null)} className="text-slate-400 hover:text-slate-600"><Icons.X className="h-5 w-5" /></button>
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Berat (KG)</label>
+                    <input type="number" step="0.1" value={editItemModal.kg} onChange={(e) => setEditItemModal({ ...editItemModal, kg: e.target.value })} className="w-full p-3 border border-slate-300 rounded-xl font-bold text-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Jumlah Ekor</label>
+                    <input type="number" value={editItemModal.ekor} onChange={(e) => setEditItemModal({ ...editItemModal, ekor: e.target.value })} className="w-full p-3 border border-slate-300 rounded-xl font-bold text-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                  </div>
+                </div>
+                <div className="flex space-x-2 pt-2">
+                  <button onClick={() => setEditItemModal(null)} className="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Batal</button>
+                  <button onClick={handleSaveEditItem} className="w-1/2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center space-x-1">
+                    <Icons.Save className="h-4 w-4" />
+                    <span>Simpan</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* BOTTOM NAVIGATION */}
+          <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40">
+            <div className="max-w-4xl mx-auto grid grid-cols-4 text-center">
+              <button onClick={() => setActiveTab('select-kandang')} className={`py-3 flex flex-col items-center justify-center text-xs font-semibold ${activeTab === 'select-kandang' || activeTab === 'input-shift' ? 'text-emerald-700 font-bold border-t-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                <Icons.Home className="h-5 w-5 mb-0.5" />
+                <span>Kandang</span>
+              </button>
+              <button onClick={() => { if (currentShift.timbanganList.length > 0) setActiveTab('timbang'); else if (selectedKandang) setActiveTab('input-shift'); else setActiveTab('select-kandang'); }} className={`py-3 flex flex-col items-center justify-center text-xs font-semibold ${activeTab === 'timbang' ? 'text-emerald-700 font-bold border-t-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                <Icons.Scale className="h-5 w-5 mb-0.5" />
+                <span>Timbang</span>
+              </button>
+              <button onClick={() => setActiveTab('riwayat')} className={`py-3 flex flex-col items-center justify-center text-xs font-semibold ${activeTab === 'riwayat' ? 'text-emerald-700 font-bold border-t-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                <Icons.History className="h-5 w-5 mb-0.5" />
+                <span>Riwayat</span>
+              </button>
+              <button onClick={() => setActiveTab('laporan')} className={`py-3 flex flex-col items-center justify-center text-xs font-semibold ${activeTab === 'laporan' ? 'text-emerald-700 font-bold border-t-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                <Icons.FileText className="h-5 w-5 mb-0.5" />
+                <span>Laporan</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
